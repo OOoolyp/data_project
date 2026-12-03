@@ -1,0 +1,55 @@
+# ===========================================================================
+# B0 baseline — the reference point of the ablation study (20 epochs).
+#
+# 设备由 train.device 控制：auto / cpu / cuda / cuda:1
+# 训练时也可以用命令行覆盖：python -m src.train ... --device cuda
+# ===========================================================================
+
+output:
+  root: outputs
+  run_name: b0_baseline
+
+data:
+  root: data
+  num_classes: 10
+  val_frac: 0.1            # 45000 train / 5000 val, stratified, fixed seed
+  split_seed: 42
+  num_workers: 0           # Windows + CPU: 0 最稳；GPU 上用 configs/gpu.yaml（8）
+  augmentation: true       # <- ablation switch 1
+  random_crop: true        # RandomCrop(32, padding=4)
+  horizontal_flip: true    # RandomHorizontalFlip(p=0.5)
+  normalize: true
+  mean: [0.4914, 0.4822, 0.4465]
+  std: [0.2470, 0.2435, 0.2616]
+
+model:
+  name: cifar_vgg
+  width: 64                # channels: 64 -> 128 -> 256
+  use_bn: true             # <- ablation switch 2
+  dropout: 0.5             # <- ablation switch 3
+  blocks_per_stage: 2
+
+train:
+  device: auto             # auto | cpu | cuda | cuda:1
+  amp: auto                # auto | true | false   （只有 CUDA 会真正启用 fp16）
+  deterministic: true      # GPU 上设 false 可开启 cudnn 自动调优，更快但不可逐位复现
+  epochs: 20
+  batch_size: 128
+  seed: 42
+  threads: 16              # 本地 16 核 CPU 实测 16 比 8 快约 7%；GPU 机器用 gpu.yaml 自动取
+  optimizer:
+    name: sgd
+    lr: 0.1
+    momentum: 0.9
+    nesterov: true
+    weight_decay: 0.0005
+  scheduler:
+    name: onecycle
+    pct_start: 0.3
+    div_factor: 25
+    final_div_factor: 1000
+  loss:
+    label_smoothing: 0.0
+  early_stopping:
+    enabled: true
+    patience: 10

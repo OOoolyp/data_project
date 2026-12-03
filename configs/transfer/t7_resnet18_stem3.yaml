@@ -1,0 +1,49 @@
+# T7 — stem ablation: 3x3/s1 random conv1 instead of the pretrained 7x7/s1.
+# Same budget as T3; isolates the value of keeping the pretrained first layer.
+
+output:
+  root: outputs/transfer
+  run_name: t7_resnet18_stem3
+
+data:
+  root: data
+  num_classes: 10
+  val_frac: 0.1
+  split_seed: 42
+  num_workers: 8
+  augmentation: true
+  random_crop: true
+  horizontal_flip: true
+  normalize: true
+  mean: [0.485, 0.456, 0.406]
+  std:  [0.229, 0.224, 0.225]
+
+model:
+  name: resnet18_cifar
+  pretrained: true
+  freeze: none
+  stem: s1
+
+train:
+  device: cuda
+  amp: true
+  deterministic: false
+  epochs: 30
+  batch_size: 128
+  seed: 42
+  threads: 0
+  optimizer:
+    name: sgd
+    lr: 0.005
+    momentum: 0.9
+    nesterov: true
+    weight_decay: 0.0005
+  scheduler:
+    name: onecycle
+    pct_start: 0.2
+    div_factor: 25
+    final_div_factor: 1000
+  loss:
+    label_smoothing: 0.0
+  early_stopping:
+    enabled: false

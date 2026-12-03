@@ -1,0 +1,49 @@
+# T1 — ResNet-18 from scratch, CIFAR-adapted stem (architecture axis).
+# 80 epochs, same budget as the final CifarVGG model.
+
+output:
+  root: outputs/transfer
+  run_name: t1_resnet18_scratch
+
+data:
+  root: data
+  num_classes: 10
+  val_frac: 0.1
+  split_seed: 42
+  num_workers: 8
+  augmentation: true
+  random_crop: true
+  horizontal_flip: true
+  normalize: true
+  mean: [0.485, 0.456, 0.406]
+  std:  [0.229, 0.224, 0.225]
+
+model:
+  name: resnet18_cifar
+  pretrained: false
+  freeze: none
+  stem: s0
+
+train:
+  device: cuda
+  amp: true
+  deterministic: false
+  epochs: 80
+  batch_size: 128
+  seed: 42
+  threads: 0
+  optimizer:
+    name: sgd
+    lr: 0.1
+    momentum: 0.9
+    nesterov: true
+    weight_decay: 0.0005
+  scheduler:
+    name: onecycle
+    pct_start: 0.1
+    div_factor: 25
+    final_div_factor: 1000
+  loss:
+    label_smoothing: 0.0
+  early_stopping:
+    enabled: false

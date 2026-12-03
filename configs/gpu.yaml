@@ -1,0 +1,58 @@
+# ===========================================================================
+# GPU 配置 —— 与 baseline.yaml 的唯一区别在设备/并行/精度相关项，
+# 模型结构与优化超参完全一致，保证与 CPU 上跑出的结果可直接对比。
+#
+#   python -m src.train --config configs/gpu.yaml
+#
+# batch_size 特意保持 128 不变：一旦改动，与已完成的 B0/F0（CPU, batch 128）
+# 就不再可比。想提速请先加 num_workers 和 amp，这两个不改统计口径。
+# ===========================================================================
+
+output:
+  root: outputs
+  run_name: f0_gpu
+
+data:
+  root: data
+  num_classes: 10
+  val_frac: 0.1
+  split_seed: 42
+  num_workers: 8           # Linux 云主机用 fork，8 个 worker 足够喂满 GPU
+  augmentation: true
+  random_crop: true
+  horizontal_flip: true
+  normalize: true
+  mean: [0.4914, 0.4822, 0.4465]
+  std: [0.2470, 0.2435, 0.2616]
+
+model:
+  name: cifar_vgg
+  width: 64
+  use_bn: true
+  dropout: 0.5
+  blocks_per_stage: 2
+
+train:
+  device: cuda             # auto | cpu | cuda | cuda:1
+  amp: true                # fp16 混合精度，GPU 上通常快 1.5~2.5 倍
+  deterministic: false     # 允许 cudnn 自动调优；要逐位复现就改成 true
+  epochs: 40
+  batch_size: 128
+  seed: 42
+  threads: 0               # 0 = 自动取 cpu_count//2，云主机核数未知时更安全
+  optimizer:
+    name: sgd
+    lr: 0.1
+    momentum: 0.9
+    nesterov: true
+    weight_decay: 0.0005
+  scheduler:
+    name: onecycle
+    pct_start: 0.15        # 40 epoch × 0.15 = 6 轮预热，与 CPU 版 F0 一致
+    div_factor: 25
+    final_div_factor: 1000
+  loss:
+    label_smoothing: 0.0
+  early_stopping:
+    enabled: true
+    patience: 10

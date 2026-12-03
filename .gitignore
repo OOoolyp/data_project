@@ -1,0 +1,36 @@
+# ---- 数据集（CIFAR-10，约 180 MB） ----
+data/
+
+# ---- torchvision 预训练权重缓存 ----
+.cache/
+
+# ---- 运行产物（checkpoint、图表、日志、压缩包） ----
+outputs/
+outputs_cpu/
+outputs.zip
+
+# ---- 报告与作业材料 ----
+0report.md
+0report.pdf
+0report.backup_*.md
+加分项计划.md
+当代人工智能作业三(1).pdf
+
+# ---- 报告用图 ----
+graph/
+reports/
+
+# ---- python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# ---- 编辑器 / 系统 ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ---- 日志 ----
+*.log

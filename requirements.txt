@@ -1,0 +1,34 @@
+# ---------------------------------------------------------------------------
+# CIFAR-10 作业三 —— 运行依赖
+#
+# ⚠️ torch / torchvision 故意不在这里固定版本。
+#    PyPI 上不同平台、不同 CUDA 版本对应完全不同的构建，写死版本号很容易
+#    被装成 CPU-only 版（表现为 torch.cuda.is_available() == False）。
+#
+#    请先看驱动支持的 CUDA 版本，再按官方索引单独安装：
+#
+#        nvidia-smi            # 右上角 "CUDA Version: 12.x" 就是上限
+#
+#        # CUDA 12.1
+#        pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+#        # CUDA 12.4
+#        pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124
+#        # CUDA 11.8
+#        pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
+#        # 纯 CPU（本地开发）
+#        pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+#
+#    装完执行  python scripts/check_env.py  验证 CUDA 是否可用。
+#
+#    本项目在本地 CPU 上实测通过的版本（仅作参考，不要照抄到 GPU 机器）：
+#        torch 2.5.1 / torchvision 0.20.1
+# ---------------------------------------------------------------------------
+
+numpy>=1.26,<3
+pandas>=2.0,<3
+matplotlib>=3.8,<4
+seaborn>=0.13,<1
+scikit-learn>=1.4,<2
+tqdm>=4.66,<5
+PyYAML>=6.0,<7
+pillow>=10,<12

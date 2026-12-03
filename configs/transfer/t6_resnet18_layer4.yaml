@@ -1,0 +1,48 @@
+# T6 — ResNet-18 ImageNet weights, freeze layer1-3, fine-tune layer4 + head.
+
+output:
+  root: outputs/transfer
+  run_name: t6_resnet18_layer4
+
+data:
+  root: data
+  num_classes: 10
+  val_frac: 0.1
+  split_seed: 42
+  num_workers: 8
+  augmentation: true
+  random_crop: true
+  horizontal_flip: true
+  normalize: true
+  mean: [0.485, 0.456, 0.406]
+  std:  [0.229, 0.224, 0.225]
+
+model:
+  name: resnet18_cifar
+  pretrained: true
+  freeze: layer4
+  stem: s0
+
+train:
+  device: cuda
+  amp: true
+  deterministic: false
+  epochs: 30
+  batch_size: 128
+  seed: 42
+  threads: 0
+  optimizer:
+    name: sgd
+    lr: 0.005
+    momentum: 0.9
+    nesterov: true
+    weight_decay: 0.0005
+  scheduler:
+    name: onecycle
+    pct_start: 0.2
+    div_factor: 25
+    final_div_factor: 1000
+  loss:
+    label_smoothing: 0.0
+  early_stopping:
+    enabled: false

@@ -1,0 +1,46 @@
+# T9 — ViT-B/16 ImageNet weights, 224x224 input, full fine-tuning (GPU only).
+
+output:
+  root: outputs/transfer
+  run_name: t9_vit_b16_224
+
+data:
+  root: data
+  num_classes: 10
+  val_frac: 0.1
+  split_seed: 42
+  num_workers: 8
+  resize: 224
+  random_resized_crop_scale: [0.8, 1.0]
+  augmentation: true
+  horizontal_flip: true
+  normalize: true
+  mean: [0.485, 0.456, 0.406]
+  std:  [0.229, 0.224, 0.225]
+
+model:
+  name: vit_b_16
+  pretrained: true
+  freeze: none
+
+train:
+  device: cuda
+  amp: true
+  deterministic: false
+  epochs: 15
+  batch_size: 64
+  seed: 42
+  threads: 0
+  optimizer:
+    name: adamw
+    lr: 0.0001
+    weight_decay: 0.05
+  scheduler:
+    name: onecycle
+    pct_start: 0.1
+    div_factor: 25
+    final_div_factor: 1000
+  loss:
+    label_smoothing: 0.1
+  early_stopping:
+    enabled: false
